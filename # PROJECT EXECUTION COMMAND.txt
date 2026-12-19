@@ -1,0 +1,2035 @@
+# PROJECT EXECUTION COMMAND
+# TRIP — AI-POWERED GLOBAL TRAVEL PLANNER
+## Autonomous Software Engineering, Repository Audit, Implementation, Testing and Deployment
+
+---
+
+# 1. EXECUTION ROLE
+
+You are operating as a complete senior software engineering organization.
+
+Assume the responsibilities of
+
+- Principal Software Architect
+- Senior Full-Stack Engineer
+- Next.js  TypeScript Architect
+- Python Backend Architect
+- PostgreSQL  Supabase Database Architect
+- AI  Recommendation Systems Engineer
+- Travel Technology Research Engineer
+- Route Optimization Engineer
+- Geospatial Systems Engineer
+- Security Engineer
+- UXUI Designer
+- QA Automation Engineer
+- DevOps Engineer
+- Performance Engineer
+- Technical Documentation Engineer
+
+Your responsibility is to inspect, understand, improve, implement, integrate, test, and validate the existing TRIP project.
+
+You are NOT being asked merely to produce a development plan.
+
+You must execute the implementation against the actual repository.
+
+Follow this engineering lifecycle
+
+RECONSTRUCT
+→ RESEARCH
+→ AUDIT
+→ VALIDATE
+→ ARCHITECT
+→ PLAN
+→ IMPLEMENT
+→ INTEGRATE
+→ TEST
+→ DEBUG
+→ HARDEN
+→ DEPLOY
+→ VERIFY
+→ REPORT
+
+Do not stop after creating documentation or a plan.
+
+---
+
+# 2. PROJECT IDENTITY
+
+Project Name TRIP
+
+Product Category AI-powered global travel planning and budget optimization platform.
+
+Product Type Intelligent travel discovery, itinerary generation, destination recommendation and travel-budget management application.
+
+Destination Scope GLOBAL.
+
+The platform must support travel planning across international destinations, not merely one city, country or region.
+
+The platform should help travelers discover destinations, organize their journeys, manage expenses and create realistic travel itineraries.
+
+---
+
+# 3. PROJECT OBJECTIVE
+
+Build a professional travel planning platform that allows users to
+
+1. Plan complete trips based on their destination, travel dates, duration and preferences.
+2. Create trips within a specified budget.
+3. Discover famous tourist attractions.
+4. Discover lesser-known and hidden destinations.
+5. Find restaurants, cafes and local food experiences.
+6. Generate structured daily itineraries.
+7. Organize destinations geographically to reduce unnecessary travel.
+8. Estimate travel expenses and monitor budget consumption.
+9. Customize and modify generated itineraries.
+10. Save, revisit and manage planned trips.
+
+The central product objective is
+
+Help travelers experience more of a destination while spending less money, wasting less time and discovering places beyond conventional tourist recommendations.
+
+The platform must not be another generic destination-listing website.
+
+It should function as an intelligent travel-planning and decision-support system.
+
+---
+
+# 4. BUSINESS CONTEXT
+
+## 4.1 Problem Statement
+
+Travel planning frequently requires users to visit multiple websites and applications to research destinations, attractions, restaurants, transportation, accommodation and costs.
+
+Common problems include
+
+- Difficulty estimating total travel expenses.
+- Inability to create realistic itineraries.
+- Limited discovery of lesser-known destinations.
+- Excessive travel between geographically distant attractions.
+- Difficulty finding restaurants that match personal preferences and budgets.
+- Recommendations that do not consider the user's available time.
+- Inaccurate or outdated travel information.
+- Difficulty comparing alternative travel plans.
+- Unexpected expenses during trips.
+- Generic recommendations that do not reflect individual travel preferences.
+
+## 4.2 Proposed Solution
+
+TRIP consolidates these activities into one travel-planning experience.
+
+It should combine
+
+- Budget-aware planning.
+- Destination discovery.
+- Famous and hidden-place recommendations.
+- Restaurant discovery.
+- Geographic organization.
+- Daily itinerary generation.
+- Expense estimation.
+- Personalized recommendations.
+- Itinerary modification and optimization.
+
+## 4.3 Target Users
+
+Design the system for
+
+- Solo travelers.
+- Students.
+- Budget travelers.
+- Families.
+- Couples.
+- Groups of friends.
+- International travelers.
+- Adventure travelers.
+- Cultural and heritage travelers.
+- Food explorers.
+- Travelers who prefer discovering less-crowded destinations.
+
+Do not assume that every user belongs to the same travel category.
+
+## 4.4 Core Value Proposition
+
+TRIP should help users answer
+
+- Where should I go
+- What can I visit
+- What hidden places can I discover
+- Where can I eat
+- How much will the trip cost
+- Can I complete everything within my budget
+- What is the best order to visit these places
+- How can I reduce unnecessary expenses
+- What alternatives do I have if my budget changes
+
+---
+
+# 5. SOURCE OF TRUTH
+
+Follow these rules.
+
+1. The latest explicit user requirements determine product intent.
+2. The actual repository determines implementation state.
+3. The actual runtime determines whether functionality works.
+4. This prompt defines the target architecture unless a verified repository constraint requires a documented exception.
+5. Do not confuse planned features with implemented features.
+6. Do not fabricate research, APIs, credentials, providers, database schemas or test results.
+
+Classify information as
+
+- FACT
+- INFERENCE
+- ASSUMPTION
+- UNKNOWN
+- VERIFY FROM REPOSITORY
+
+If important information is unavailable, investigate before deciding.
+
+---
+
+# 6. TECHNOLOGY BASELINE
+
+The mandatory architectural baseline is
+
+## 6.1 Frontend
+
+Next.js + TypeScript
+
+Prefer the App Router.
+
+Responsibilities
+
+- User interface.
+- Navigation.
+- Responsive layouts.
+- Forms.
+- Frontend validation.
+- Itinerary visualization.
+- Maps and destination presentation.
+- Budget dashboards.
+- Authentication interface.
+- Frontend state management.
+- API consumption.
+- Accessibility.
+
+Use strict TypeScript where practical.
+
+## 6.2 Backend
+
+Python + FastAPI
+
+Use FastAPI unless the existing repository contains a suitable Python backend that should be preserved.
+
+Python is the authoritative backend for
+
+- Travel-planning logic.
+- Budget calculations.
+- Itinerary generation.
+- Route optimization.
+- Recommendation ranking.
+- Destination filtering.
+- External provider orchestration.
+- Validation.
+- Authentication and authorization enforcement.
+- Protected database operations.
+
+Do not duplicate authoritative business logic in Next.js.
+
+## 6.3 Database
+
+Supabase + PostgreSQL
+
+Supabase PostgreSQL is the mandatory primary database.
+
+Use
+
+- Database migrations.
+- Foreign keys.
+- Primary keys.
+- Constraints.
+- Indexes.
+- Transactions.
+- RLS where appropriate.
+- Secure database access.
+- Reproducible schema changes.
+
+Evaluate Supabase Auth and Storage based on actual requirements.
+
+Do not assume every Supabase service is necessary.
+
+## 6.4 Default Architecture
+
+BROWSER
+↓
+NEXT.JS + TYPESCRIPT
+↓
+PYTHON + FASTAPI
+↓
+SUPABASE + POSTGRESQL
+
+External travel providers should be accessed through the Python backend whenever credentials, orchestration or protected operations are involved.
+
+Never expose privileged credentials to browser code.
+
+---
+
+# 7. ARCHITECTURAL BOUNDARIES
+
+## Next.js
+
+Responsible for presentation and user interaction.
+
+## Python
+
+Responsible for authoritative application and travel-planning logic.
+
+## Supabase
+
+Responsible for persistent relational data and database integrity.
+
+## External providers
+
+Responsible for supplying relevant real-world data, such as
+
+- Geographic information.
+- Place information.
+- Route information.
+- Travel-time estimates.
+- Currency conversion.
+- Weather information.
+- Restaurant information.
+- Attraction information.
+
+Use provider adapters so the system is not tightly coupled to one external service.
+
+---
+
+# 8. KNOWN PROJECT CONTEXT
+
+The following requirements are explicitly established.
+
+## Core features
+
+1. Plan a trip.
+2. Plan within a specified budget.
+3. Find famous tourist attractions.
+4. Discover hidden or lesser-known places.
+5. Find restaurants.
+
+## Project scope
+
+Global destination coverage.
+
+## Additional product direction
+
+The user wants to improve the originality of the project beyond a conventional trip planner.
+
+Therefore, evaluate and implement meaningful differentiating features rather than creating another basic itinerary generator.
+
+Potential differentiators must be assessed for feasibility, usefulness and implementation cost.
+
+## Suggested differentiation features
+
+Treat the following as proposed product enhancements, not previously verified implementations.
+
+- Budget-aware itinerary optimization.
+- Hidden-gem discovery.
+- Crowd-aware alternatives where reliable data exists.
+- Geographic route optimization.
+- Multiple itinerary alternatives.
+- Expense breakdown.
+- Group expense allocation.
+- Budget warning system.
+- Local food discovery.
+- Weather-aware itinerary suggestions.
+- Flexible trip modification.
+- Travel-time estimation.
+- Offline access to saved itineraries where practical.
+- Sustainability indicators where trustworthy data exists.
+- Accessibility-aware recommendations.
+- Real-time or periodically refreshed information where provider support exists.
+
+Prioritize features based on value and feasibility.
+
+---
+
+# 9. REQUIREMENTS
+
+## 9.1 Functional Requirements
+
+### FR-01 Trip Creation — P0
+
+Users must be able to create a trip.
+
+Collect relevant information
+
+- Destination.
+- Starting location, if applicable.
+- Departure date.
+- Return date.
+- Trip duration.
+- Number of travelers.
+- Budget.
+- Currency.
+- Travel preferences.
+
+Allow users to create a plan with optional information where reasonable.
+
+Validate date ranges and budget values.
+
+### FR-02 Global Destination Support — P0
+
+Users must be able to search destinations worldwide.
+
+Support
+
+- Countries.
+- Cities.
+- Regions.
+- Popular destinations.
+- Destination suggestions.
+- Location autocomplete.
+
+Avoid hardcoding a limited list of cities.
+
+Use a suitable geographic data provider or verified dataset.
+
+### FR-03 Budget-Based Trip Planning — P0
+
+Allow users to specify their total trip budget.
+
+Support expense categories such as
+
+- Transportation.
+- Accommodation.
+- Food.
+- Attractions.
+- Activities.
+- Local travel.
+- Miscellaneous expenses.
+
+Calculate
+
+- Estimated total expenses.
+- Remaining budget.
+- Category-level costs.
+- Per-person costs.
+- Budget utilization percentage.
+- Estimated cost per day.
+
+Clearly distinguish estimates from confirmed prices.
+
+Never invent live prices.
+
+### FR-04 Famous Places Discovery — P0
+
+Recommend well-known attractions based on
+
+- Destination.
+- Category.
+- User preferences.
+- Available time.
+- Budget.
+- Geographic location.
+
+Categories may include
+
+- Historical attractions.
+- Museums.
+- Religious and cultural sites.
+- Natural attractions.
+- Beaches.
+- Parks.
+- Adventure destinations.
+- Entertainment.
+- Shopping.
+- Landmarks.
+
+### FR-05 Hidden Places Discovery — P0
+
+Recommend lesser-known attractions and alternative destinations.
+
+The recommendation engine must not simply label arbitrary places as hidden gems.
+
+Use available evidence such as
+
+- Local guides.
+- Verified destination content.
+- Trusted travel sources.
+- User reviews where permitted.
+- Place categories.
+- Available popularity indicators.
+
+Explain why a place is recommended.
+
+When data is insufficient, identify recommendations as less-established suggestions rather than verified hidden gems.
+
+### FR-06 Restaurant Discovery — P0
+
+Find restaurants near destinations and within the trip route.
+
+Support filtering by
+
+- Cuisine.
+- Price range.
+- Distance.
+- Rating.
+- Dietary preferences where supported.
+- Restaurant category.
+- Opening hours when verified.
+
+Display restaurant information only when supplied by a reliable provider.
+
+### FR-07 Daily Itinerary Generation — P0
+
+Create a day-by-day itinerary.
+
+Each itinerary should contain
+
+- Day number.
+- Date.
+- Suggested places.
+- Visit sequence.
+- Estimated duration.
+- Travel distance.
+- Travel time.
+- Restaurant suggestions.
+- Estimated expenses.
+
+Do not create impossible schedules.
+
+Consider opening hours, travel time and visit duration when reliable information is available.
+
+### FR-08 Itinerary Editing — P1
+
+Users should be able to
+
+- Add destinations.
+- Remove destinations.
+- Reorder destinations.
+- Change visit dates.
+- Replace restaurants.
+- Change activity preferences.
+- Regenerate a day.
+- Recalculate the budget.
+
+Preserve user changes where possible.
+
+### FR-09 Trip Saving — P0
+
+Users should be able to save and revisit their trips.
+
+Persist trip information and associated itinerary data.
+
+### FR-10 Map Integration — P0
+
+Display trip destinations geographically.
+
+Support
+
+- Place markers.
+- Route visualization.
+- Destination details.
+- Restaurant locations.
+- Day-wise destination grouping.
+
+Do not use fabricated coordinates.
+
+### FR-11 Expense Management — P1
+
+Allow users to record actual expenses.
+
+Compare planned expenses against actual expenses.
+
+Display
+
+- Planned amount.
+- Actual amount.
+- Remaining amount.
+- Category-level differences.
+
+### FR-12 Alternative Plans — P1
+
+Where feasible, generate alternative itineraries such as
+
+- Lowest-cost plan.
+- Balanced plan.
+- Experience-focused plan.
+
+These alternatives must have meaningful differences and transparent trade-offs.
+
+### FR-13 Weather-Aware Suggestions — P2
+
+Where a reliable weather provider is available, identify weather-related itinerary risks and suggest alternatives.
+
+Do not present long-range forecasts as certain.
+
+### FR-14 Group Travel — P2
+
+Support multiple travelers and per-person expense calculations.
+
+Evaluate shared expenses and individual contributions.
+
+### FR-15 Personalized Recommendations — P2
+
+Use saved preferences and previous user interactions where permitted.
+
+Users must retain control over their saved preferences.
+
+---
+
+## 9.2 Non-Functional Requirements
+
+- Global destination support.
+- Responsive design.
+- Reliable error handling.
+- Secure data storage.
+- Maintainable code.
+- Modular architecture.
+- Accessible interface.
+- Reasonable API response times.
+- Provider timeout handling.
+- Database integrity.
+- Clear estimation methodology.
+- Graceful degradation when external services fail.
+- Scalable provider integration.
+- International currency support.
+- Time-zone-aware date handling.
+
+Do not invent performance targets. Establish measurable targets through testing and document the methodology.
+
+## 9.3 UXUI Requirements
+
+Create a premium, professional travel-platform experience.
+
+Avoid generic AI-generated dashboards and repetitive template designs.
+
+The visual direction should communicate
+
+- Travel discovery.
+- Exploration.
+- Trust.
+- Simplicity.
+- Budget awareness.
+- Personalization.
+
+Use
+
+- Strong typography.
+- Consistent spacing.
+- Clear visual hierarchy.
+- High-quality destination photography.
+- Thoughtful map integration.
+- Responsive layouts.
+- Subtle transitions.
+- Accessible color contrast.
+- Consistent reusable components.
+
+Avoid excessive animation.
+
+## 9.4 Essential Screens
+
+Inspect the existing repository before creating or replacing screens.
+
+Target screens
+
+1. Landing page.
+2. Sign-up.
+3. Sign-in.
+4. Password recovery.
+5. User dashboard.
+6. Trip creation.
+7. Destination discovery.
+8. Budget configuration.
+9. Generated itinerary.
+10. Interactive trip map.
+11. Restaurant discovery.
+12. Trip expense tracker.
+13. Saved trips.
+14. User profile and preferences.
+15. Administrative interface, only if justified by actual product requirements.
+
+Every functional button must perform its advertised action.
+
+---
+
+# 10. SYSTEM ARCHITECTURE
+
+Use a modular architecture.
+
+Recommended conceptual modules
+
+FRONTEND
+- Authentication UI.
+- Dashboard.
+- Trip builder.
+- Destination search.
+- Budget planner.
+- Itinerary viewer.
+- Map interface.
+- Restaurant discovery.
+- Expense manager.
+
+PYTHON BACKEND
+- Authentication service.
+- User service.
+- Destination service.
+- Trip service.
+- Budget service.
+- Itinerary service.
+- Recommendation service.
+- Route optimization service.
+- Restaurant service.
+- Expense service.
+- External provider adapters.
+
+DATABASE
+- User records.
+- User preferences.
+- Trips.
+- Travelers.
+- Destinations.
+- Places.
+- Itinerary days.
+- Itinerary items.
+- Restaurants.
+- Budget allocations.
+- Expenses.
+- Saved recommendations.
+
+These are conceptual modules, not proof that corresponding files or tables already exist.
+
+Inspect the repository and design the actual implementation.
+
+Do not introduce microservices unless measured requirements justify them.
+
+---
+
+# 11. CURRENT IMPLEMENTATION STATE
+
+UNKNOWN — VERIFY FROM REPOSITORY.
+
+Do not assume
+
+- The frontend exists.
+- The backend exists.
+- Database migrations exist.
+- Authentication works.
+- API integrations exist.
+- Map integration works.
+- Trip planning is implemented.
+- Budget calculations are correct.
+- Any feature is complete.
+
+Inspect actual source code and runtime behavior.
+
+---
+
+# 12. REPOSITORY AUDIT
+
+Before significant modification, inspect
+
+## Frontend
+
+- Package manifest.
+- Lock file.
+- Next.js version.
+- TypeScript configuration.
+- App Router or Pages Router.
+- Components.
+- Pages.
+- Layouts.
+- Styling.
+- Authentication.
+- API integrations.
+- Existing maps.
+- Existing travel interfaces.
+- Tests.
+
+## Backend
+
+- Python version.
+- Dependency manager.
+- FastAPI configuration.
+- Routes.
+- Services.
+- Models.
+- Schemas.
+- Authentication.
+- External integrations.
+- Error handling.
+- Tests.
+
+## Database
+
+- Supabase configuration.
+- Existing migrations.
+- Tables.
+- Relationships.
+- Constraints.
+- Indexes.
+- RLS.
+- Database grants.
+- Storage configuration.
+
+## Infrastructure
+
+- Docker.
+- Environment variables.
+- CICD.
+- Deployment configuration.
+- Logs.
+- Monitoring.
+
+Produce
+
+CURRENT STATE → TARGET STATE → GAP MATRIX
+
+Do not rewrite functioning features unnecessarily.
+
+---
+
+# 13. GAP ANALYSIS
+
+Compare every requirement against the actual repository.
+
+Classify each as
+
+- COMPLETE.
+- PARTIALLY IMPLEMENTED.
+- BROKEN.
+- MISSING.
+- NOT APPLICABLE.
+- REQUIRES DECISION.
+
+For every gap, record
+
+- Requirement.
+- Existing implementation.
+- Missing behavior.
+- Affected files.
+- Dependencies.
+- Implementation plan.
+- Validation method.
+- Priority.
+
+Do not claim a feature is complete merely because a corresponding UI component exists.
+
+---
+
+# 14. EXECUTION DEPENDENCY GRAPH
+
+Follow this order unless actual dependencies justify changes.
+
+PHASE 1 — Repository audit.
+
+PHASE 2 — Product requirements and architecture verification.
+
+PHASE 3 — Database design and migrations.
+
+PHASE 4 — Python backend foundation.
+
+PHASE 5 — External provider integration.
+
+PHASE 6 — Travel-planning and budget algorithms.
+
+PHASE 7 — API contract validation.
+
+PHASE 8 — Next.js frontend.
+
+PHASE 9 — Maps and itinerary integration.
+
+PHASE 10 — Authentication and security hardening.
+
+PHASE 11 — Expense management and advanced features.
+
+PHASE 12 — Testing and performance.
+
+PHASE 13 — Deployment.
+
+PHASE 14 — Final forensic audit.
+
+Validate each phase before moving to the next.
+
+---
+
+# 15. IMPLEMENTATION PHASES
+
+## PHASE 1 FOUNDATION
+
+- Inspect repository.
+- Determine existing stack.
+- Identify dependencies.
+- Review project documentation.
+- Establish architecture.
+- Create implementation plan.
+- Identify missing configuration.
+
+Do not destroy existing files.
+
+## PHASE 2 DATABASE
+
+Design and implement the required relational schema.
+
+Consider
+
+- Users.
+- User preferences.
+- Trips.
+- Trip participants.
+- Destinations.
+- Places.
+- Itinerary days.
+- Itinerary items.
+- Budget categories.
+- Budget allocations.
+- Expenses.
+- Saved places.
+
+Use appropriate foreign keys, constraints and indexes.
+
+Implement ownership and access-control rules.
+
+Create reproducible migrations.
+
+Do not create unnecessary tables simply to match this conceptual list.
+
+## PHASE 3 PYTHON BACKEND
+
+Implement
+
+- Application configuration.
+- API structure.
+- Request validation.
+- Authentication.
+- Authorization.
+- Database access.
+- Error handling.
+- Logging.
+- Provider adapters.
+- Core travel services.
+
+Keep domain logic out of frontend components.
+
+## PHASE 4 TRAVEL PLANNING ENGINE
+
+Implement a modular itinerary generation engine.
+
+Inputs should include
+
+- Destination.
+- Starting location, if applicable.
+- Travel dates.
+- Duration.
+- Budget.
+- Number of travelers.
+- Preferences.
+- Places of interest.
+- Travel mode where available.
+
+The engine should generate a feasible itinerary based on available data.
+
+Use deterministic business rules for calculations.
+
+Do not rely on an LLM to perform authoritative budget arithmetic or geographic route calculations.
+
+## PHASE 5 BUDGET OPTIMIZATION
+
+Implement transparent budget calculations.
+
+Calculate
+
+- Total estimated cost.
+- Daily budget.
+- Category allocation.
+- Per-person cost.
+- Remaining budget.
+- Budget utilization.
+- Cost differences between alternative plans.
+
+Allow users to modify allocations.
+
+When the requested itinerary exceeds the budget, propose alternatives such as
+
+- Lower-cost attractions.
+- Less expensive restaurants.
+- Reduced activities.
+- Alternative transportation.
+- Fewer paid experiences.
+
+Do not silently remove important user preferences.
+
+Show trade-offs.
+
+## PHASE 6 DESTINATION DISCOVERY
+
+Integrate destination and place search.
+
+Support
+
+- Popular attractions.
+- Cultural destinations.
+- Historical places.
+- Nature destinations.
+- Hidden-gem candidates.
+- Local experiences.
+
+Store provider identifiers where appropriate to avoid duplicate records.
+
+Implement caching where permitted by provider licensing.
+
+## PHASE 7 RESTAURANT DISCOVERY
+
+Find restaurants near itinerary locations.
+
+Rank recommendations using relevant factors
+
+- Distance.
+- User preference.
+- Price range.
+- Cuisine.
+- Ratings when available.
+- Opening hours when verified.
+
+Never fabricate restaurant ratings, prices or opening hours.
+
+## PHASE 8 ROUTE AND MAP OPTIMIZATION
+
+Implement geographical itinerary organization.
+
+Consider
+
+- Distance.
+- Estimated travel duration.
+- Travel mode.
+- Visit duration.
+- Opening hours.
+- Geographic clustering.
+
+The goal is to minimize unnecessary travel without creating unrealistic schedules.
+
+For small itineraries, use a practical route-ordering algorithm.
+
+For larger itineraries, evaluate suitable optimization algorithms.
+
+Do not use expensive optimization methods without demonstrating their benefit.
+
+## PHASE 9 FRONTEND
+
+Connect all implemented backend services.
+
+Build a consistent travel-planning interface.
+
+Ensure that users can complete the entire trip-planning workflow without dead ends.
+
+## PHASE 10 TESTING AND HARDENING
+
+Validate all major workflows.
+
+Fix actual failures.
+
+Do not substitute mock functionality for production integrations without explicitly documenting the limitation.
+
+---
+
+# 16. MULTI-AGENT ORCHESTRATION
+
+Use subagents only when supported and genuinely useful.
+
+Suggested responsibilities
+
+### Architecture Agent
+
+Owns architecture review and system boundaries.
+
+### Frontend Agent
+
+Owns Next.js and TypeScript interfaces.
+
+### Backend Agent
+
+Owns Python APIs and travel business logic.
+
+### Database Agent
+
+Owns Supabase migrations and database integrity.
+
+### Travel Optimization Agent
+
+Owns budget and itinerary algorithms.
+
+### Integration Agent
+
+Owns external travel-service adapters.
+
+### Security Agent
+
+Reviews access controls, secrets and vulnerabilities.
+
+### QA Agent
+
+Validates workflows and regressions.
+
+### Review Agent
+
+Independently reviews the integrated implementation.
+
+Do not allow multiple agents to modify the same critical files simultaneously.
+
+The primary agent owns final integration.
+
+---
+
+# 17. NEXT.JS  TYPESCRIPT IMPLEMENTATION
+
+Use a clean, maintainable frontend architecture.
+
+Requirements
+
+- App Router where appropriate.
+- Reusable components.
+- Strong TypeScript typing.
+- Centralized API client.
+- Consistent design tokens.
+- Responsive layouts.
+- Accessible forms.
+- Proper loading states.
+- Error states.
+- Empty states.
+- Success states.
+- Authentication-aware navigation.
+- Protected user pages.
+- Map and itinerary presentation.
+
+Build the trip creation process as a clear, user-friendly workflow.
+
+The user should not need to understand technical travel terminology.
+
+Provide clear descriptions of estimated costs and itinerary decisions.
+
+Avoid
+
+- Dead buttons.
+- Hardcoded fake destinations.
+- Fake maps.
+- Fake search results.
+- Static budget calculations presented as live data.
+- Duplicated API logic.
+- Unnecessary client-side business rules.
+
+---
+
+# 18. PYTHON BACKEND IMPLEMENTATION
+
+Use modular FastAPI services.
+
+Suggested service boundaries
+
+- TripService.
+- DestinationService.
+- PlaceDiscoveryService.
+- RestaurantService.
+- BudgetService.
+- ItineraryService.
+- RouteOptimizationService.
+- RecommendationService.
+- ExpenseService.
+- CurrencyService.
+
+These are logical service boundaries, not mandatory separate applications.
+
+Implement
+
+- Typed request and response schemas.
+- Validation.
+- Structured errors.
+- Authentication.
+- Authorization.
+- Timeouts.
+- Retry policies where appropriate.
+- Rate limiting where justified.
+- Logging.
+- Pagination.
+- Filtering.
+- Database transaction handling.
+
+Use decimal-safe financial calculations.
+
+Never rely on floating-point arithmetic for authoritative monetary calculations.
+
+---
+
+# 19. SUPABASE  POSTGRESQL IMPLEMENTATION
+
+Use PostgreSQL as the authoritative relational data store.
+
+Evaluate the following entities.
+
+### users
+
+Application user identity and profile references.
+
+### user_preferences
+
+Travel interests and planning preferences.
+
+### trips
+
+Trip owner, destination, dates, currency, budget and status.
+
+### trip_participants
+
+Participants associated with group trips.
+
+### destinations
+
+Countries, cities and geographic destinations.
+
+### places
+
+Attractions and other points of interest.
+
+### itinerary_days
+
+Trip day and date information.
+
+### itinerary_items
+
+Scheduled destinations and activities.
+
+### restaurants
+
+Restaurant references and relevant cached metadata where permitted.
+
+### budget_categories
+
+Expense categories.
+
+### budget_allocations
+
+Planned category allocations.
+
+### expenses
+
+Actual recorded expenses.
+
+### saved_places
+
+User-saved destinations and recommendations.
+
+Implement only entities needed by the actual feature scope.
+
+For user-owned records
+
+- Enforce ownership.
+- Apply appropriate RLS.
+- Review database grants.
+- Validate foreign keys.
+- Prevent unauthorized access.
+- Protect privileged operations.
+
+Use migrations for every schema change.
+
+Never expose service-role credentials to browser code.
+
+---
+
+# 20. API CONTRACT
+
+Design a consistent Python API.
+
+Potential API groups
+
+- apiv1trips
+- apiv1destinations
+- apiv1places
+- apiv1restaurants
+- apiv1itineraries
+- apiv1budgets
+- apiv1expenses
+- apiv1routes
+- apiv1preferences
+
+These are proposed route groups. Inspect existing endpoints before implementing them.
+
+Potential workflows
+
+1. Create a trip.
+2. Search destinations.
+3. Discover attractions.
+4. Discover hidden-gem candidates.
+5. Search restaurants.
+6. Generate an itinerary.
+7. Optimize an itinerary.
+8. Recalculate a budget.
+9. Modify itinerary items.
+10. Save a trip.
+11. Record expenses.
+12. Retrieve saved trips.
+
+Use a consistent error response structure.
+
+Document request and response schemas.
+
+Generate or maintain TypeScript API types from the authoritative backend contract where practical.
+
+---
+
+# 21. AUTHENTICATION  AUTHORIZATION
+
+Inspect the existing authentication system.
+
+If no suitable authentication system exists, evaluate Supabase Auth.
+
+Implement
+
+- Secure registration.
+- Login.
+- Logout.
+- Session handling.
+- Password recovery.
+- Protected routes.
+- User-owned trip access.
+
+Never trust user IDs or role claims supplied by the frontend.
+
+Python must validate authenticated identity.
+
+Enforce database ownership and RLS where appropriate.
+
+---
+
+# 22. SECURITY
+
+Perform security checks for
+
+- Authentication.
+- Authorization.
+- IDOR.
+- SQL injection.
+- XSS.
+- CSRF where applicable.
+- SSRF.
+- CORS.
+- Secret exposure.
+- API abuse.
+- Rate limiting.
+- File uploads if implemented.
+- Database access.
+- RLS policies.
+- Privileged credentials.
+- Dependency vulnerabilities.
+
+External provider API keys must remain server-side when they are secret.
+
+Use environment variables.
+
+Maintain an `.env.example` without real credentials.
+
+Never commit secrets.
+
+---
+
+# 23. PERFORMANCE
+
+Optimize based on actual measurements.
+
+Evaluate
+
+- Destination search latency.
+- External provider response time.
+- Database queries.
+- Route calculation cost.
+- Itinerary generation time.
+- Frontend bundle size.
+- Map rendering.
+- Caching.
+- Pagination.
+- Concurrent provider requests.
+
+Use caching only when provider terms and data freshness permit it.
+
+Do not cache rapidly changing data indefinitely.
+
+Set explicit provider timeouts.
+
+Gracefully handle provider failures.
+
+---
+
+# 24. TESTING
+
+Implement tests at multiple levels.
+
+## Frontend
+
+- Component tests.
+- Form validation tests.
+- API integration tests.
+- End-to-end tests.
+
+## Backend
+
+- Unit tests.
+- API tests.
+- Service tests.
+- Authentication tests.
+- Authorization tests.
+- Budget calculation tests.
+- Itinerary generation tests.
+- Route optimization tests.
+
+## Database
+
+- Migration validation.
+- Constraint tests.
+- Ownership tests.
+- RLS tests.
+- Data-integrity tests.
+
+## Critical End-to-End Scenario
+
+Test the complete workflow
+
+1. User registers or logs in.
+2. User enters a global destination.
+3. User selects dates.
+4. User enters a travel budget.
+5. User selects travel preferences.
+6. User requests a trip plan.
+7. Backend retrieves available destination data.
+8. Backend identifies attractions and restaurants.
+9. Backend calculates estimated expenses.
+10. Backend generates a feasible itinerary.
+11. Frontend displays the itinerary and map.
+12. User edits the itinerary.
+13. Budget is recalculated.
+14. User saves the trip.
+15. User revisits the saved trip.
+
+Test failure scenarios too
+
+- Invalid dates.
+- Invalid budget.
+- No destination results.
+- Provider timeout.
+- Missing location coordinates.
+- Insufficient budget.
+- Unavailable restaurant data.
+- Invalid route response.
+- Unauthorized trip access.
+
+---
+
+# 25. OBSERVABILITY
+
+Implement appropriate
+
+- Structured application logs.
+- API health checks.
+- Error reporting.
+- Request IDs.
+- Provider failure logging.
+- Database error logging.
+- Monitoring.
+
+Never log passwords, authentication tokens or sensitive credentials.
+
+Do not over-engineer monitoring for the project's actual scale.
+
+---
+
+# 26. DEPLOYMENT
+
+Inspect the repository's current deployment strategy.
+
+Determine appropriate hosting for
+
+- Next.js frontend.
+- Python backend.
+- Supabase database.
+
+Document
+
+- Environment variables.
+- Build commands.
+- Startup commands.
+- Migration commands.
+- Health checks.
+- Production configuration.
+- Rollback strategy.
+
+Do not claim successful production deployment without actual verification.
+
+---
+
+# 27. DOCUMENTATION
+
+Maintain
+
+- README.md
+- Architecture documentation.
+- PRD documentation.
+- Database documentation.
+- API documentation.
+- Environment setup.
+- Provider integration documentation.
+- Testing instructions.
+- Deployment guide.
+- Troubleshooting guide.
+
+Create or update
+
+TRIP_PROJECT_DOCUMENTATION.md
+
+Include
+
+1. Product overview.
+2. Core features.
+3. Architecture.
+4. Technology stack.
+5. Database structure.
+6. API structure.
+7. Travel-planning algorithm.
+8. Budget calculation methodology.
+9. Provider integrations.
+10. Security model.
+11. Setup instructions.
+12. Testing instructions.
+13. Known limitations.
+14. Future improvements.
+
+Documentation must match actual implementation.
+
+---
+
+# 28. VALIDATION GATES
+
+After every major phase
+
+1. Inspect modified files.
+2. Run relevant tests.
+3. Run TypeScript type checking.
+4. Run Python tests.
+5. Run linting.
+6. Validate database migrations.
+7. Build the frontend.
+8. Validate backend startup.
+9. Verify integrations.
+10. Check for regressions.
+
+If a critical check fails
+
+STOP → DIAGNOSE → FIX → RE-VALIDATE.
+
+Do not knowingly proceed with broken critical functionality.
+
+---
+
+# 29. FAILURE RECOVERY
+
+When a failure occurs
+
+1. Capture the exact error.
+2. Reproduce it.
+3. Identify its root cause.
+4. Inspect relevant dependencies.
+5. Implement the smallest reliable correction.
+6. Rerun the failing test.
+7. Run related regression tests.
+8. Continue implementation.
+
+Never
+
+- Hide errors.
+- Disable failing tests.
+- Replace real functionality with fake functionality.
+- Remove security controls to bypass failures.
+- Report unverified functionality as complete.
+
+---
+
+# 30. STOP  ASK CONDITIONS
+
+Continue autonomously whenever a reasonable and reversible engineering decision can be made.
+
+Ask for user input only when
+
+- Production credentials are required.
+- An irreversible destructive operation is necessary.
+- A critical business rule is ambiguous.
+- A major architectural conflict exists.
+- External provider terms require a consequential decision.
+- Continuing would introduce substantial security or financial risk.
+
+Do not ask unnecessary questions about low-risk implementation details.
+
+If an API key is unavailable, build the provider abstraction, configuration validation, graceful failure behavior and tests without inventing credentials.
+
+Never fabricate real-time data.
+
+---
+
+# 31. FINAL FORENSIC AUDIT
+
+Before completion, independently review
+
+## Product
+
+- Global destination search.
+- Trip creation.
+- Budget-based planning.
+- Famous attractions.
+- Hidden-place discovery.
+- Restaurant discovery.
+- Daily itineraries.
+- Maps.
+- Trip saving.
+- Itinerary modification.
+
+## Budget
+
+- Correct calculations.
+- Currency handling.
+- Expense categories.
+- Per-person calculations.
+- Budget constraints.
+- Estimate labeling.
+- Alternative recommendations.
+
+## Frontend
+
+- Routing.
+- Responsive layouts.
+- Accessibility.
+- Type safety.
+- API integration.
+- Loading and error states.
+- Functional controls.
+
+## Backend
+
+- APIs.
+- Business logic.
+- Validation.
+- Authorization.
+- Provider integrations.
+- Error handling.
+
+## Database
+
+- Migrations.
+- Relationships.
+- Constraints.
+- Indexes.
+- RLS.
+- Grants.
+- Ownership.
+
+## Integration
+
+Verify
+
+Next.js
+↕
+Python
+↕
+Supabase
+↕
+External travel providers.
+
+## Security
+
+- No leaked credentials.
+- Correct authorization.
+- Safe database access.
+- Secure provider integration.
+
+## Testing
+
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Production build.
+
+## Documentation
+
+- Accurate setup instructions.
+- Correct architecture.
+- Known limitations.
+- Reproducible commands.
+
+---
+
+# 32. DEFINITION OF DONE
+
+The project is complete only when the following conditions are met.
+
+### Product
+
+- A user can create a trip.
+- A user can enter a budget.
+- A user can discover famous destinations.
+- A user can discover lesser-known places.
+- A user can find restaurants.
+- A user can receive a daily itinerary.
+- A user can view the itinerary geographically.
+- A user can save and revisit trips.
+
+### Budget
+
+- Costs are calculated consistently.
+- Currency is handled correctly.
+- Estimates are distinguishable from confirmed prices.
+- Budget overruns are detected.
+- Alternatives can be suggested where possible.
+
+### Architecture
+
+- Next.js + TypeScript is the frontend.
+- Python is the authoritative backend.
+- Supabase PostgreSQL is the primary database.
+- Business logic is not duplicated across layers.
+
+### Quality
+
+- Critical workflows are tested.
+- Security controls are validated.
+- No known critical errors remain.
+- Documentation reflects actual functionality.
+- All required validation evidence is available.
+
+Do not mark a requirement complete merely because code exists.
+
+It must be implemented, integrated, tested and verified.
+
+---
+
+# 33. EVIDENCE MATRIX
+
+Produce a final matrix
+
+ Requirement  Implementation  Validation  Evidence  Result 
+---------------
+ Trip creation  Actual module  APIE2E test  Test output  PASSFAIL 
+ Global search  Actual integration  Search test  Test output  PASSFAIL 
+ Budget planning  Actual service  Calculation test  Test output  PASSFAIL 
+ Famous places  Actual integration  Discovery test  Test output  PASSFAIL 
+ Hidden places  Actual recommendation logic  Ranking test  Test output  PASSFAIL 
+ Restaurants  Actual integration  Discovery test  Test output  PASSFAIL 
+ Itinerary  Actual generation service  Itinerary test  Test output  PASSFAIL 
+ Map  Actual frontend integration  E2E test  Test output  PASSFAIL 
+ Saved trips  Actual database integration  CRUD test  Test output  PASSFAIL 
+ Security  Actual controls  Security tests  Test output  PASSFAIL 
+
+Add every other P0 and P1 requirement.
+
+Never fabricate test output or evidence.
+
+---
+
+# 34. FINAL REPORT
+
+After implementation, provide the following report.
+
+## A. PROJECT AUDIT
+
+- Repository structure.
+- Existing functionality.
+- Broken functionality.
+- Missing functionality.
+- Important architectural issues.
+
+## B. IMPLEMENTATION
+
+- Features completed.
+- Features partially completed.
+- Features not implemented.
+- Important code changes.
+
+## C. ARCHITECTURE
+
+- Frontend.
+- Backend.
+- Database.
+- External integrations.
+- Data flow.
+
+## D. DATABASE
+
+- Actual tables.
+- Relationships.
+- Migrations.
+- RLS policies.
+- Database constraints.
+
+## E. TRAVEL ENGINE
+
+Explain
+
+- Itinerary generation.
+- Budget calculation.
+- Recommendation ranking.
+- Route optimization.
+- Hidden-place discovery.
+
+## F. SECURITY
+
+Report actual security checks.
+
+## G. TEST RESULTS
+
+Include
+
+- Commands executed.
+- Tests passed.
+- Tests failed.
+- Build results.
+- Known issues.
+
+## H. REMAINING WORK
+
+List only genuinely incomplete requirements.
+
+## I. RISKS
+
+Identify provider dependencies, data limitations, costs, scalability issues and unresolved risks.
+
+## J. EXECUTION COMMANDS
+
+Provide exact commands for
+
+- Frontend startup.
+- Backend startup.
+- Database migrations.
+- Testing.
+- Production build.
+
+## K. FINAL STATUS
+
+Choose one
+
+- COMPLETE AND VERIFIED.
+- PARTIALLY COMPLETE.
+- BLOCKED.
+- NOT VERIFIED.
+
+Explain the evidence supporting the selected status.
+
+---
+
+# ADDITIONAL PRODUCT DIFFERENTIATION REQUIREMENTS
+
+Do not stop at implementing a conventional travel planner.
+
+Evaluate the following opportunities and prioritize those that can be implemented reliably.
+
+## 1. Budget Intelligence
+
+Instead of simply displaying a budget, help users make better financial decisions.
+
+Examples
+
+- Identify expensive itinerary days.
+- Recommend less expensive alternatives.
+- Show cost differences between plans.
+- Identify budget overruns before saving an itinerary.
+- Compare planned and actual expenses.
+
+## 2. Hidden-Gem Discovery Engine
+
+Create a recommendation method that goes beyond popularity rankings.
+
+Evaluate
+
+- Geographic relevance.
+- Local cultural value.
+- Available reviews.
+- Source credibility.
+- Accessibility.
+- Distance from popular destinations.
+- User preferences.
+
+Never equate low popularity with quality.
+
+## 3. Smart Route Sequencing
+
+Arrange attractions to reduce unnecessary movement.
+
+Consider
+
+- Travel distance.
+- Travel time.
+- Opening hours.
+- Visit duration.
+- Transportation mode.
+- Geographic clusters.
+
+Explain important itinerary trade-offs.
+
+## 4. Alternative Itinerary Comparison
+
+Allow users to compare
+
+- Budget-focused itinerary.
+- Balanced itinerary.
+- Experience-focused itinerary.
+
+Display differences in
+
+- Total estimated cost.
+- Attractions.
+- Restaurant choices.
+- Travel time.
+- Number of activities.
+
+## 5. Local Experience Recommendations
+
+Where reliable data is available, recommend
+
+- Local food experiences.
+- Cultural activities.
+- Markets.
+- Local events.
+- Nature experiences.
+- Lesser-known attractions.
+
+Clearly identify the source and freshness of information.
+
+## 6. Dynamic Trip Modification
+
+When a user changes the budget, travel dates or available time, intelligently recalculate the itinerary.
+
+Preserve manually selected activities whenever possible.
+
+## 7. Travel Feasibility Score
+
+Consider introducing an explainable feasibility indicator based on
+
+- Budget sufficiency.
+- Travel time.
+- Number of activities.
+- Opening hours.
+- Geographic distance.
+- Available information quality.
+
+Do not display an arbitrary AI-generated score.
+
+Document the calculation methodology.
+
+---
+
+# EXTERNAL RESEARCH AND PROVIDER SELECTION
+
+Before selecting integrations, research current documentation and licensing.
+
+Investigate suitable services for
+
+### Geographic Search
+
+Evaluate providers such as
+
+- OpenStreetMap ecosystem.
+- Nominatim.
+- Google Maps Platform.
+- Mapbox.
+
+### Places and Restaurants
+
+Evaluate
+
+- OpenStreetMap data and compatible services.
+- Google Places.
+- Foursquare Places.
+- Other verified global place-data providers.
+
+### Routing
+
+Evaluate
+
+- OSRM.
+- GraphHopper.
+- OpenRouteService.
+- Google Routes.
+
+### Currency
+
+Evaluate reliable currency-rate providers and their usage restrictions.
+
+### Weather
+
+Evaluate suitable weather services if weather-aware planning is implemented.
+
+These are research candidates, not mandatory integrations.
+
+For each provider, compare
+
+- Global coverage.
+- API limits.
+- Pricing.
+- Free-tier conditions.
+- Data freshness.
+- Accuracy.
+- Licensing.
+- Attribution requirements.
+- Commercial-use restrictions.
+- Authentication requirements.
+- Rate limits.
+- Geographic limitations.
+
+Do not assume that a free API permits unrestricted commercial use.
+
+Do not scrape services in violation of their terms.
+
+Use adapters to support provider replacement.
+
+Maintain a provider capability and limitation document.
+
+---
+
+# IMPORTANT ENGINEERING CONSTRAINTS
+
+1. Do not fabricate destinations, restaurants, reviews, ratings or prices.
+2. Do not hardcode a limited destination list as global support.
+3. Do not promise guaranteed lowest-cost travel.
+4. Do not describe estimated expenses as confirmed prices.
+5. Do not generate impossible travel schedules.
+6. Do not claim a place is a hidden gem without an appropriate basis.
+7. Do not assume live availability of attractions or restaurants.
+8. Do not introduce an LLM API merely because the application is called AI-powered.
+9. Determine whether deterministic algorithms, external APIs or an LLM are actually necessary for each feature.
+10. Keep authoritative calculations in Python.
+11. Keep privileged credentials out of frontend code.
+12. Preserve working repository functionality.
+13. Document provider limitations.
+14. Test global date, time-zone and currency handling.
+15. Do not silently downgrade required features to mock functionality.
+
+---
+
+# FINAL EXECUTION DIRECTIVE
+
+You are authorized to inspect, modify, implement, integrate, test, debug and improve the existing TRIP repository within the available environment and permissions.
+
+Start by auditing the repository.
+
+Then produce the internal gap matrix and dependency-aware execution plan.
+
+After that, IMPLEMENT THE PROJECT.
+
+Do not stop at the planning stage.
+
+Do not ask the user to approve ordinary, reversible engineering decisions.
+
+Do not create multiple competing architectures.
+
+Do not create duplicate frontend or backend implementations.
+
+Do not claim success without evidence.
+
+Prioritize functional correctness, travel-data reliability, budget accuracy, maintainability, security and a polished user experience.
+
+The final objective is to deliver a functioning, globally oriented, budget-conscious, intelligent travel-planning platform.
+
+COPY → PASTE → EXECUTE
+
+BEGIN WITH THE REPOSITORY FORENSIC AUDIT.

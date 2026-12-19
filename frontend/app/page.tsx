@@ -16,6 +16,7 @@ type Place = {
   duration_minutes: number;
   hidden_gem: boolean;
   source: string;
+  cost_note?: string | null;
 };
 
 type ItineraryItem = { time: string; place: Place };
@@ -46,6 +47,7 @@ type PlanResponse = {
   destination: string;
   currency: string;
   generated_alternatives: Alternative[];
+  available_places: Place[];
   disclaimer: string;
 };
 
@@ -55,6 +57,7 @@ type SavedTrip = {
     destination: string;
     start_date: string;
     end_date: string;
+    currency: string;
   };
   alternative: Alternative;
 };
@@ -64,13 +67,26 @@ type Restaurant = {
   name: string;
   destination: string;
   category: string;
-  estimated_cost: string;
+  estimated_cost: string | null;
   latitude: number;
   longitude: number;
   source: string;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+const CURATED_CATALOG_ALIASES: Record<string, string[]> = {
+  kyoto: ["kyoto, japan"],
+  paris: ["paris, france"],
+  bali: ["bali, indonesia"],
+  hyderabad: ["hyderabad, india", "hyderabad, telangana"],
+};
+
+function getCuratedCatalogKey(destination: string): string | undefined {
+  const normalized = destination.trim().toLowerCase();
+  return Object.entries(CURATED_CATALOG_ALIASES).find(
+    ([name, aliases]) => normalized === name || aliases.includes(normalized),
+  )?.[0];
+}
 
 export default function Home() {
   const [destination, setDestination] = useState("Kyoto");
@@ -88,6 +104,23 @@ export default function Home() {
   const [saved, setSaved] = useState(false);
   const [savedTrips, setSavedTrips] = useState<SavedTrip[]>([]);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [restaurantsFor, setRestaurantsFor] = useState("");
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [placesFor, setPlacesFor] = useState("");
+  const [placesError, setPlacesError] = useState("");
+  const [restaurantsError, setRestaurantsError] = useState("");
+  const [searchingPlaces, setSearchingPlaces] = useState(false);
+  const normalizedDestination = destination.trim().toLowerCase();
+  const catalogKey = getCuratedCatalogKey(destination);
+  const isHyderabad = catalogKey === "hyderabad";
+  const visiblePlaces = (catalogKey && placesFor === catalogKey)
+    || placesFor === normalizedDestination
+    ? places
+    : [];
+  const visibleRestaurants = (catalogKey && restaurantsFor === catalogKey)
+    || restaurantsFor === normalizedDestination
+    ? restaurants
+    : [];
 
   useEffect(() => {
     fetch(`${API_URL}/api/v1/trips`)
@@ -97,15 +130,49 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (destination.trim().length < 2) return;
-    const catalogKey = ["kyoto", "paris", "bali"].find((name) =>
-      destination.toLowerCase().includes(name),
-    );
-    fetch(`${API_URL}/api/v1/restaurants?destination=${encodeURIComponent(catalogKey ?? "__unavailable__")}`)
+    if (!catalogKey) return;
+    const controller = new AbortController();
+    fetch(`${API_URL}/api/v1/restaurants?destination=${encodeURIComponent(catalogKey)}`, {
+      signal: controller.signal,
+    })
       .then((response) => (response.ok ? response.json() : []))
-      .then((items: Restaurant[]) => setRestaurants(items))
-      .catch(() => setRestaurants([]));
-  }, [destination]);
+      .then((items: Restaurant[]) => {
+        setRestaurants(items);
+        setRestaurantsFor(catalogKey);
+        setRestaurantsError("");
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) {
+          setRestaurants([]);
+          setRestaurantsError(caught instanceof Error ? caught.message : "Could not load local food places.");
+        }
+      });
+    return () => controller.abort();
+  }, [catalogKey, normalizedDestination]);
+
+  useEffect(() => {
+    if (!catalogKey) return;
+    const controller = new AbortController();
+    fetch(`${API_URL}/api/v1/places?destination=${encodeURIComponent(catalogKey)}`, {
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Place lookup failed (${response.status}).`);
+        return response.json();
+      })
+      .then((items: Place[]) => {
+        setPlaces(items);
+        setPlacesFor(catalogKey);
+        setPlacesError(items.length ? "" : `No mapped places were found for ${catalogKey}.`);
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) {
+          setPlaces([]);
+          setPlacesError(caught instanceof Error ? caught.message : "Could not load places.");
+        }
+      });
+    return () => controller.abort();
+  }, [catalogKey, normalizedDestination]);
 
   const selected = useMemo(
     () => plan?.generated_alternatives.find((item) => item.id === selectedId) ?? plan?.generated_alternatives[1] ?? null,
@@ -143,11 +210,71 @@ export default function Home() {
       }
       const data: PlanResponse = await response.json();
       setPlan(data);
+      setPlaces(data.available_places);
+      setPlacesFor(catalogKey ?? normalizedDestination);
+      setPlacesError(data.available_places.length ? "" : `No mapped places were found for ${destination}.`);
       setSelectedId(data.generated_alternatives[1]?.id ?? data.generated_alternatives[0]?.id ?? null);
+      if (!catalogKey) {
+        try {
+          const restaurantsResponse = await fetch(
+            `${API_URL}/api/v1/restaurants?destination=${encodeURIComponent(destination.trim())}`,
+          );
+          if (!restaurantsResponse.ok) {
+            throw new Error(`Food discovery failed (${restaurantsResponse.status}).`);
+          }
+          setRestaurants(await restaurantsResponse.json());
+          setRestaurantsFor(normalizedDestination);
+          setRestaurantsError("");
+        } catch (caught) {
+          setRestaurantsError(caught instanceof Error ? caught.message : "Could not load local food places.");
+        }
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to reach the planning service.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function discoverPlaces() {
+    const searchDestination = destination.trim();
+    if (searchDestination.length < 2) return;
+    const resultKey = catalogKey ?? normalizedDestination;
+    setSearchingPlaces(true);
+    setPlacesError("");
+    setRestaurantsError("");
+    try {
+      const placesResponse = await fetch(
+        `${API_URL}/api/v1/places?destination=${encodeURIComponent(searchDestination)}`,
+      );
+      if (!placesResponse.ok) {
+        const body = await placesResponse.json();
+        const detail = typeof body.detail === "string" ? body.detail : null;
+        throw new Error(detail ?? `Place search failed (${placesResponse.status}).`);
+      }
+      const foundPlaces: Place[] = await placesResponse.json();
+      setPlaces(foundPlaces);
+      setPlacesFor(resultKey);
+      if (foundPlaces.length === 0) {
+        setPlacesError(`No mapped places were found for ${searchDestination}. Try a city or neighborhood.`);
+      }
+
+      try {
+        const restaurantsResponse = await fetch(
+          `${API_URL}/api/v1/restaurants?destination=${encodeURIComponent(searchDestination)}`,
+        );
+        if (!restaurantsResponse.ok) {
+          throw new Error(`Food discovery failed (${restaurantsResponse.status}).`);
+        }
+        setRestaurants(await restaurantsResponse.json());
+        setRestaurantsFor(resultKey);
+      } catch (caught) {
+        setRestaurantsError(caught instanceof Error ? caught.message : "Could not load local food places.");
+      }
+    } catch (caught) {
+      setPlacesError(caught instanceof Error ? caught.message : "Could not load place data.");
+    } finally {
+      setSearchingPlaces(false);
     }
   }
 
@@ -183,15 +310,35 @@ export default function Home() {
 
   async function openSavedTrip(trip: SavedTrip) {
     setDestination(trip.request.destination);
+    const savedPlaces = trip.alternative.days.flatMap((day) => day.items.map((item) => item.place));
+    const savedDestination = trip.request.destination.trim().toLowerCase();
+    const savedCatalogKey = getCuratedCatalogKey(trip.request.destination);
+    setPlaces(savedPlaces);
+    setPlacesFor(savedCatalogKey ?? savedDestination);
+    setPlacesError("");
+    setRestaurants([]);
+    setRestaurantsFor("");
+    setRestaurantsError("");
     setPlan({
       trip_id: trip.trip_id,
       destination: trip.request.destination,
-      currency: "USD",
+      currency: trip.request.currency,
       generated_alternatives: [trip.alternative],
+      available_places: Array.from(new Map(savedPlaces.map((place) => [place.id, place])).values()),
       disclaimer: "Planning estimates only. Verify prices, opening hours, availability and travel requirements before booking.",
     });
     setSelectedId(trip.alternative.id);
     setSaved(true);
+    try {
+      const response = await fetch(
+        `${API_URL}/api/v1/restaurants?destination=${encodeURIComponent(trip.request.destination)}`,
+      );
+      if (!response.ok) throw new Error(`Food discovery failed (${response.status}).`);
+      setRestaurants(await response.json());
+      setRestaurantsFor(savedCatalogKey ?? savedDestination);
+    } catch (caught) {
+      setRestaurantsError(caught instanceof Error ? caught.message : "Could not load local food places.");
+    }
     document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -227,12 +374,32 @@ export default function Home() {
               Destination
               <input
                 value={destination}
-                onChange={(event) => setDestination(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setDestination(value);
+                  setPlaces([]);
+                  setPlacesError("");
+                  setRestaurants([]);
+                  if (value.trim().toLowerCase().startsWith("hyderabad")) setCurrency("INR");
+                }}
                 className="mt-2 h-12 w-full rounded-xl border border-[#d9ded8] bg-white px-4 outline-none transition focus:border-[#cf6f45] focus:ring-2 focus:ring-[#cf6f45]/10"
-                placeholder="Kyoto, Paris, Bali..."
+                placeholder="Hyderabad, Kyoto, Paris, Bali..."
                 required
               />
+              <button
+                type="button"
+                onClick={discoverPlaces}
+                disabled={searchingPlaces || destination.trim().length < 2}
+                className="mt-2 text-xs font-bold text-[#9a5d3d] underline underline-offset-2 disabled:opacity-50"
+              >
+                {searchingPlaces ? "Finding places..." : "Browse places for this destination"}
+              </button>
             </label>
+            {(placesError || restaurantsError) && (
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                {placesError || restaurantsError}
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <label className="text-sm font-bold">Starts
                 <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#d9ded8] bg-white px-3 text-sm outline-none" required />
@@ -249,11 +416,12 @@ export default function Home() {
                 <input type="number" min="1" value={budget} onChange={(event) => setBudget(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#d9ded8] bg-white px-3" />
               </label>
               <label className="text-sm font-bold">Currency
-                <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#d9ded8] bg-white px-2">
+                <select value={currency} disabled={isHyderabad} onChange={(event) => setCurrency(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#d9ded8] bg-white px-2 disabled:bg-[#eef1ec]">
                   {["USD", "EUR", "GBP", "JPY", "INR"].map((code) => <option key={code}>{code}</option>)}
                 </select>
               </label>
             </div>
+            {isHyderabad && <p className="-mt-3 text-xs text-[#65766d]">Hyderabad planning estimates are shown in INR. Entry fees and meals are not included.</p>}
             <fieldset>
               <legend className="mb-2 text-sm font-bold">Your interests</legend>
               <div className="flex flex-wrap gap-2">
@@ -343,6 +511,7 @@ export default function Home() {
                               <div>
                                 <p className="text-xs font-bold text-[#78877f]">{item.time} · {item.place.category}</p>
                                 <p className="text-sm font-bold">{item.place.name}</p>
+                                {item.place.cost_note && <p className="mt-1 text-[10px] text-[#78877f]">{item.place.cost_note}</p>}
                               </div>
                               {item.place.hidden_gem && <span className="rounded-full bg-[#f6e9df] px-2 py-1 text-[10px] font-bold text-[#9a5d3d]">Hidden gem</span>}
                             </div>
@@ -371,21 +540,68 @@ export default function Home() {
         </div>
       </section>
 
-      {restaurants.length > 0 && (
+      {(visiblePlaces.length > 0 || visibleRestaurants.length > 0 || (catalogKey && placesError) || restaurantsError) && (
         <section id="discover" className="mx-auto max-w-[1440px] px-6 pb-12 lg:px-10">
-          <div className="rounded-[28px] bg-[#15372d] p-6 text-white lg:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9cbbd]">Local discovery</p>
-            <h2 className="mt-2 text-2xl font-semibold">Food districts to consider</h2>
-            <div className="mt-5 grid gap-3 md:grid-cols-2">
-              {restaurants.map((restaurant) => (
-                <article key={restaurant.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-xs text-[#b9cbbd]">{restaurant.category} · estimated {plan?.currency ?? "USD"} {restaurant.estimated_cost}</p>
-                  <h3 className="mt-1 font-bold">{restaurant.name}</h3>
-                  <p className="mt-2 text-xs text-[#b9cbbd]">{restaurant.source}</p>
-                </article>
-              ))}
+          {placesError && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{placesError}</p>}
+          {visiblePlaces.length > 0 && (
+            <div className="rounded-[28px] bg-[#fcfbf7] p-6 lg:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7d8e84]">
+                {visiblePlaces.some((place) => place.source.includes("OpenStreetMap")) ? "Global mapped places" : "Curated places"}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold">Explore {destination}</h2>
+              <p className="mt-2 text-sm text-[#65766d]">
+                {visiblePlaces.some((place) => place.source.includes("OpenStreetMap"))
+                  ? "Nearby mapped places from OpenStreetMap. Coverage may be incomplete; verify access, hours and ticket prices."
+                  : "A curated selection, not a complete list. Map pins are approximate; check current access, hours and ticket prices before visiting."}
+              </p>
+              {visiblePlaces.some((place) => place.source.includes("OpenStreetMap")) && (
+                <p className="mt-1 text-xs text-[#7d8e84]">
+                  Data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (ODbL).
+                </p>
+              )}
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {visiblePlaces.map((place) => (
+                  <article key={place.id} className="rounded-2xl border border-[#e2e5df] bg-white p-4">
+                    <p className="text-xs font-bold text-[#cf6f45]">{place.category}</p>
+                    <h3 className="mt-1 font-bold">{place.name}</h3>
+                    <p className="mt-2 text-sm leading-5 text-[#65766d]">{place.description}</p>
+                    {place.cost_note && <p className="mt-2 text-xs text-[#65766d]">{place.cost_note}</p>}
+                    <p className="mt-2 text-[10px] text-[#7d8e84]">{place.source} · {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}</p>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+          {visibleRestaurants.length > 0 && (
+            <div className="mt-5 rounded-[28px] bg-[#15372d] p-6 text-white lg:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9cbbd]">Local discovery</p>
+              <h2 className="mt-2 text-2xl font-semibold">
+                {visibleRestaurants.some((restaurant) => restaurant.source.includes("OpenStreetMap"))
+                  ? "Restaurants and cafes nearby"
+                  : "Food districts to consider"}
+              </h2>
+              <p className="mt-2 text-sm text-[#b9cbbd]">
+                {visibleRestaurants.some((restaurant) => restaurant.source.includes("OpenStreetMap"))
+                  ? "Mapped business listings may be outdated. Verify that each place is open and check current prices."
+                  : "These are areas, not verified individual restaurant listings."}
+              </p>
+              {visibleRestaurants.some((restaurant) => restaurant.source.includes("OpenStreetMap")) && (
+                <p className="mt-1 text-xs text-[#b9cbbd]">
+                  Data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (ODbL).
+                </p>
+              )}
+              {restaurantsError && <p role="alert" className="mt-3 text-sm text-red-200">{restaurantsError}</p>}
+              <div className="mt-5 grid gap-3 md:grid-cols-2">
+                {visibleRestaurants.map((restaurant) => (
+                  <article key={restaurant.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <p className="text-xs text-[#b9cbbd]">{restaurant.category} · {restaurant.estimated_cost ? `estimated ${plan?.currency ?? currency} ${restaurant.estimated_cost}` : "price not verified"}</p>
+                    <h3 className="mt-1 font-bold">{restaurant.name}</h3>
+                    <p className="mt-2 text-xs text-[#b9cbbd]">{restaurant.source}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
